@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Delicious Bites — Food Menu</title>
+  <meta name="description" content="Simple responsive food menu & recipe cards demo." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #0f1724;
+      --card: #0b1220;
+      --muted: #9aa6b2;
+      --accent: #ff6b35;
+      --glass: rgba(255,255,255,0.03);
+      --radius: 14px;
+      color-scheme: dark;
+      font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background: linear-gradient(180deg,#071023 0%, #0c1522 100%);
+      color: #e6eef6;
+      min-height:100vh;
+      padding:32px;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    header{
+      display:flex;
+      gap:16px;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:24px;
+    }
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .logo{
+      width:56px;
+      height:56px;
+      border-radius:12px;
+      background: linear-gradient(135deg,#ff6b35,#ffb86b);
+      display:grid;
+      place-items:center;
+      font-weight:800;
+      color:#112;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+    }
+    h1{font-size:1.25rem; margin:0}
+    p.lead{margin:0; color:var(--muted); font-size:0.9rem}
+
+    .controls{
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+    .search{
+      background:var(--glass);
+      border:1px solid rgba(255,255,255,0.04);
+      padding:8px 12px;
+      border-radius:10px;
+      color:inherit;
+      min-width:180px;
+    }
+
+    main{
+      margin-top:18px;
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:18px;
+    }
+
+    /* menu + recipe grid */
+    .grid{
+      display:grid;
+      gap:18px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      padding:12px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,0.03);
+      box-shadow: 0 6px 20px rgba(2,6,23,0.6);
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .card:hover{ transform: translateY(-6px); box-shadow: 0 14px 36px rgba(2,6,23,0.7); }
+
+    .media{
+      position:relative;
+      border-radius:10px;
+      overflow:hidden;
+      min-height:140px;
+      display:block;
+      background:linear-gradient(180deg, #111827, #0b1220);
+    }
+    .media img{ width:100%; height:160px; object-fit:cover; display:block; }
+
+    .tag{
+      position:absolute;
+      left:10px;
+      top:10px;
+      background:rgba(0,0,0,0.45);
+      padding:6px 8px;
+      border-radius:999px;
+      font-size:0.8rem;
+      color:#fff;
+      backdrop-filter: blur(4px);
+    }
+
+    .title{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+    }
+    .title h3{ margin:0; font-size:1.02rem; }
+    .desc{ color:var(--muted); font-size:0.9rem; margin:0; line-height:1.4 }
+
+    .meta{ display:flex; gap:8px; align-items:center; color:var(--muted); font-size:0.85rem }
+    .btn{
+      border:0;
+      padding:8px 12px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:600;
+      background: linear-gradient(90deg,var(--accent), #ff9b5a);
+      color:#081017;
+      box-shadow: 0 8px 18px rgba(255,107,53,0.12);
+    }
+    .ghost{
+      background:transparent;
+      border:1px solid rgba(255,255,255,0.04);
+      color:var(--muted);
+      padding:8px 10px;
+      border-radius:10px;
+      cursor:pointer;
+    }
+
+    footer{
+      margin-top:22px;
+      color:var(--muted);
+      font-size:0.85rem;
+    }
+
+    /* modal */
+    .modal-backdrop{
+      position:fixed;
+      inset:0;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(180deg, rgba(2,6,23,0.6), rgba(2,6,23,0.8));
+      z-index:60;
+      padding:24px;
+    }
+    .modal{
+      width:100%;
+      max-width:900px;
+      background: linear-gradient(180deg,#081219,#091123);
+      border-radius:16px;
+      padding:20px;
+      color:inherit;
+      box-shadow: 0 20px 60px rgba(2,6,23,0.8);
+      display:grid;
+      grid-template-columns: 1fr 360px;
+      gap:18px;
+    }
+    .modal .close{
+      justify-self:end;
+      background:transparent;
+      border:0;
+      color:var(--muted);
+      font-weight:700;
+      font-size:1.1rem;
+      cursor:pointer;
+    }
+    .ingredients{ background:rgba(255,255,255,0.02); padding:12px; border-radius:10px; }
+
+    @media (max-width:880px){
+      .modal{ grid-template-columns: 1fr; }
+      .media img{ height:140px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand" aria-hidden="false">
+      <div class="logo" aria-hidden="true">DB</div>
+      <div>
+        <h1>Delicious Bites</h1>
+        <p class="lead">A tiny menu demo — click any card to view recipe.</p>
+      </div>
+    </div>
+
+    <div class="controls" role="search" aria-label="Search menu">
+      <input class="search" id="search" type="search" placeholder="Search food (pizza, pasta, salad)..." />
+      <button class="ghost" id="filterVeg" aria-pressed="false" title="Toggle vegetarian">Veg 🔁</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="grid" id="menu" aria-label="Food menu">
+      <!-- Card 1 -->
+      <article class="card" data-tags="italian,pizza,cheese" tabindex="0" role="article" aria-labelledby="pizza-title">
+        <a class="media" href="#recipe" data-id="margherita" aria-label="Open Margherita recipe">
+          <span class="tag">Popular</span>
+          <img src="https://images.unsplash.com/photo-1601924582971-3f2f4b0b4a49?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=7fb7f7c5f3c3dd0d1d275a1e5d6d7c3f" alt="Margherita pizza"/>
+        </a>
+        <div class="title">
+          <h3 id="pizza-title">Margherita Pizza</h3>
+          <div class="meta">30–35 min • ₹250</div>
+        </div>
+        <p class="desc">Classic Neapolitan pizza with tomato sauce, fresh mozzarella & basil. Simple, fragrant, perfect.</p>
+        <div style="display:flex;gap:8px;margin-top:auto">
+          <button class="btn" data-open="margherita">View Recipe</button>
+          <button class="ghost" onclick="alert('Added to cart ✔')">Add</button>
+        </div>
+      </article>
+
+      <!-- Card 2 -->
+      <article class="card" data-tags="mexican,tacos,spicy" tabindex="0" role="article" aria-labelledby="taco-title">
+        <a class="media" href="#recipe" data-id="tacos" aria-label="Open Spicy tacos recipe">
+          <span class="tag">Spicy</span>
+          <img src="https://images.unsplash.com/photo-1601924638867-3ec8e1f2d4f9?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=ab2f9f1d3b1c9e2a5b7b6d0234c9a1f8" alt="Spicy tacos"/>
+        </a>
+        <div class="title">
+          <h3 id="taco-title">Spicy Chicken Tacos</h3>
+          <div class="meta">25 min • ₹190</div>
+        </div>
+        <p class="desc">Warm corn tortillas, zesty chicken, crunchy slaw and a squeeze of lime — fiesta in a bite.</p>
+        <div style="display:flex;gap:8px;margin-top:auto">
+          <button class="btn" data-open="tacos">View Recipe</button>
+          <button class="ghost" onclick="alert('Added to cart ✔')">Add</button>
+        </div>
+      </article>
+
+      <!-- Card 3 -->
+      <article class="card" data-tags="salad,vegan,healthy" tabindex="0" role="article" aria-labelledby="salad-title">
+        <a class="media" href="#recipe" data-id="salad" aria-label="Open Quinoa salad recipe">
+          <span class="tag">Vegan</span>
+          <img src="https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=b7bfe9f7e8fd1c3a0f2ad3c6b1c6f9d6" alt="Quinoa salad"/>
+        </a>
+        <div class="title">
+          <h3 id="salad-title">Quinoa & Roasted Veg Salad</h3>
+          <div class="meta">20 min • ₹150</div>
+        </div>
+        <p class="desc">Protein-rich quinoa tossed with roasted peppers, zucchini, cherry tomatoes & lemon-tahini dressing.</p>
+        <div style="display:flex;gap:8px;margin-top:auto">
+          <button class="btn" data-open="salad">View Recipe</button>
+          <button class="ghost" onclick="alert('Added to cart ✔')">Add</button>
+        </div>
+      </article>
+
+      <!-- Card 4 -->
+      <article class="card" data-tags="dessert,chocolate" tabindex="0" role="article" aria-labelledby="brownie-title">
+        <a class="media" href="#recipe" data-id="brownie" aria-label="Open Chocolate brownie recipe">
+          <span class="tag">Dessert</span>
+          <img src="https://images.unsplash.com/photo-1604908177522-2de0b9b6f8c0?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=5f0b4e7b7a8b3d1c8b2f8a2a7e6f9c3d" alt="Chocolate brownie"/>
+        </a>
+        <div class="title">
+          <h3 id="brownie-title">Fudgy Chocolate Brownie</h3>
+          <div class="meta">40 min • ₹120</div>
+        </div>
+        <p class="desc">Rich, fudgy brownies — gooey center, crisp top. Serve warm with ice cream for full effect.</p>
+        <div style="display:flex;gap:8px;margin-top:auto">
+          <button class="btn" data-open="brownie">View Recipe</button>
+          <button class="ghost" onclick="alert('Added to cart ✔')">Add</button>
+        </div>
+      </article>
+    </section>
+
+    <footer>
+      <div>Tip: Use the search box to filter items. Images are placeholders from Unsplash.</div>
+    </footer>
+  </main>
+
+  <!-- Modal (hidden until opened) -->
+  <div class="modal-backdrop" id="backdrop" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal" role="document" aria-labelledby="modal-title">
+      <button class="close" id="modalClose" aria-label="Close recipe">✕</button>
+
+      <div>
+        <div style="border-radius:10px;overflow:hidden" id="modalImageWrap">
+          <img id="modalImage" src="" alt="Recipe image" style="width:100%;height:260px;object-fit:cover;border-radius:10px" />
+        </div>
+
+        <h2 id="modal-title" style="margin-top:12px;margin-bottom:6px">Recipe title</h2>
+        <p id="modal-sub" class="desc">Short description</p>
+
+        <h4 style="margin-top:16px;margin-bottom:8px">Directions</h4>
+        <ol id="modal-directions" style="line-height:1.6;margin:0 0 12px 20px"></ol>
+      </div>
+
+      <aside>
+        <div class="ingredients">
+          <h4 style="margin-top:0">Ingredients</h4>
+          <ul id="modal-ingredients" style="margin:8px 0 0 18px;line-height:1.6"></ul>
+        </div>
+
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" id="startCook">Start Cooking</button>
+          <button class="ghost" id="saveFav">Save</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // Minimal, robust JS for modal, search & toggles.
+    (function(){
+      const recipes = {
+        margherita: {
+          title: "Margherita Pizza",
+          desc: "Classic Neapolitan pizza with tomato sauce, fresh mozzarella & basil.",
+          img: "https://images.unsplash.com/photo-1601924582971-3f2f4b0b4a49?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=7fb7f7c5f3c3dd0d1d275a1e5d6d7c3f",
+          ingredients: ["Pizza dough", "Tomato passata", "Fresh mozzarella", "Fresh basil", "Olive oil", "Salt"],
+          directions: [
+            "Preheat oven to highest setting (250–300°C) with pizza stone if available.",
+            "Stretch dough thin, spread passata leaving a border.",
+            "Top with torn mozzarella and a drizzle of olive oil.",
+            "Bake 6–10 minutes until crust charred and cheese bubbly.",
+            "Finish with fresh basil and a sprinkle of salt."
+          ]
+        },
+        tacos: {
+          title: "Spicy Chicken Tacos",
+          desc: "Warm corn tortillas, zesty chicken, crunchy slaw and lime.",
+          img: "https://images.unsplash.com/photo-1601924638867-3ec8e1f2d4f9?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=ab2f9f1d3b1c9e2a5b7b6d0234c9a1f8",
+          ingredients: ["Chicken strips", "Taco seasoning", "Corn tortillas", "Cabbage slaw", "Lime", "Cilantro"],
+          directions: [
+            "Season and pan-sear chicken until cooked through.",
+            "Warm tortillas in a pan or oven until pliable.",
+            "Assemble tacos with chicken, slaw, cilantro and a squeeze of lime."
+          ]
+        },
+        salad: {
+          title: "Quinoa & Roasted Veg Salad",
+          desc: "Protein-rich quinoa with roasted peppers, zucchini & lemon-tahini dressing.",
+          img: "https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=b7bfe9f7e8fd1c3a0f2ad3c6b1c6f9d6",
+          ingredients: ["Quinoa", "Red & yellow peppers", "Zucchini", "Cherry tomatoes", "Tahini", "Lemon"],
+          directions: [
+            "Cook quinoa and let cool.",
+            "Roast diced vegetables at 200°C until caramelized.",
+            "Toss quinoa and roasted veg with lemon-tahini dressing and season to taste."
+          ]
+        },
+        brownie: {
+          title: "Fudgy Chocolate Brownie",
+          desc: "Rich, fudgy brownies — serve warm for maximum joy.",
+          img: "https://images.unsplash.com/photo-1604908177522-2de0b9b6f8c0?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=5f0b4e7b7a8b3d1c8b2f8a2a7e6f9c3d",
+          ingredients: ["Dark chocolate", "Butter", "Sugar", "Eggs", "Flour", "Cocoa powder"],
+          directions: [
+            "Melt chocolate and butter together.",
+            "Whisk in sugar and eggs until glossy.",
+            "Fold in dry ingredients and bake at 180°C for 22–28 minutes."
+          ]
+        }
+      };
+
+      // Modal controls
+      const backdrop = document.getElementById('backdrop');
+      const modalTitle = document.getElementById('modal-title');
+      const modalSub = document.getElementById('modal-sub');
+      const modalIngredients = document.getElementById('modal-ingredients');
+      const modalDirections = document.getElementById('modal-directions');
+      const modalImage = document.getElementById('modalImage');
+
+      function openRecipe(id){
+        const r = recipes[id];
+        if(!r) return;
+        modalTitle.textContent = r.title;
+        modalSub.textContent = r.desc;
+        modalImage.src = r.img;
+        modalImage.alt = r.title;
+        modalIngredients.innerHTML = r.ingredients.map(i=>'<li>'+i+'</li>').join('');
+        modalDirections.innerHTML = r.directions.map(s=>'<li>'+s+'</li>').join('');
+        backdrop.style.display = 'flex';
+        backdrop.setAttribute('aria-hidden','false');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal(){
+        backdrop.style.display = 'none';
+        backdrop.setAttribute('aria-hidden','true');
+        document.body.style.overflow = '';
+      }
+
+      // wire up buttons on cards
+      document.querySelectorAll('[data-open]').forEach(b=>{
+        b.addEventListener('click', e=>{
+          const id = b.getAttribute('data-open');
+          openRecipe(id);
+        });
+      });
+
+      // clickable media
+      document.querySelectorAll('.media').forEach(a=>{
+        a.addEventListener('click', e=>{
+          e.preventDefault();
+          const id = a.dataset.id;
+          if(id) openRecipe(id);
+        });
+      });
+
+      document.getElementById('modalClose').addEventListener('click', closeModal);
+      backdrop.addEventListener('click', e=>{
+        if(e.target === backdrop) closeModal();
+      });
+      document.addEventListener('keydown', e=>{
+        if(e.key === 'Escape') closeModal();
+      });
+
+      // search filter
+      const searchInput = document.getElementById('search');
+      searchInput.addEventListener('input', ()=>{
+        const q = searchInput.value.trim().toLowerCase();
+        const cards = document.querySelectorAll('#menu .card');
+        cards.forEach(card=>{
+          const text = (card.textContent || '').toLowerCase();
+          const tags = card.dataset.tags || '';
+          if(!q || text.includes(q) || tags.includes(q)){
+            card.style.display = '';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+
+      // veg toggle (example simple filter)
+      const vegBtn = document.getElementById('filterVeg');
+      vegBtn.addEventListener('click', ()=>{
+        const pressed = vegBtn.getAttribute('aria-pressed') === 'true';
+        vegBtn.setAttribute('aria-pressed', String(!pressed));
+        if(!pressed){
+          // show only cards with 'vegan' or 'salad' tag for demo
+          document.querySelectorAll('#menu .card').forEach(c=>{
+            const tags = c.dataset.tags || '';
+            c.style.display = tags.includes('vegan') || tags.includes('salad') ? '' : 'none';
+          });
+        } else {
+          document.querySelectorAll('#menu .card').forEach(c=> c.style.display = '');
+        }
+      });
+
+      // small accessibility: allow Enter to open focused card
+      document.querySelectorAll('#menu .card').forEach(card=>{
+        card.addEventListener('keydown', e=>{
+          if(e.key === 'Enter' || e.key === ' '){
+            const btn = card.querySelector('[data-open]');
+            if(btn) btn.click();
+          }
+        });
+      });
+
+      // start cooking simple behaviour
+      document.getElementById('startCook').addEventListener('click', ()=>{
+        alert('Timer started! Follow the recipe steps. ⏱️');
+      });
+
+      document.getElementById('saveFav').addEventListener('click', ()=>{
+        alert('Saved to favorites ❤️');
+      });
+
+    })();
+  </script>
+</body>
+</html>
